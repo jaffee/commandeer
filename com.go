@@ -386,6 +386,12 @@ func flagName(field reflect.StructField) (flagname string) {
 	}
 
 	if flagname, ok = field.Tag.Lookup("json"); ok {
+		if i := strings.IndexByte(flagname, ','); i >= 0 {
+			if i == 0 {
+				return downcaseAndDash(field.Name)
+			}
+			return flagname[:i]
+		}
 		return flagname
 	}
 	flagname = field.Name

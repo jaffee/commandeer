@@ -117,3 +117,25 @@ func TestExecute(t *testing.T) {
 		t.Fatalf("wrong error executing MyMain: %v", err)
 	}
 }
+
+func TestJSONFlagNames(t *testing.T) {
+	var args struct {
+		Count   int `json:"count,omitempty"`
+		MaxSize int `json:",omitempty"`
+		Other   int `json:"other,string,omitempty" flag:"override"`
+		Hidden  int `json:"-"`
+	}
+	cmd, err := Command(&args)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.ParseFlags([]string{"--count=2", "--max-size=3", "--override=4"}); err != nil {
+		t.Fatal(err)
+	}
+	if args.Count != 2 || args.MaxSize != 3 || args.Other != 4 {
+		t.Fatalf("unexpected values: %+v", args)
+	}
+	if cmd.Flags().NFlag() != 3 || cmd.Flags().Lookup("-") != nil {
+		t.Fatal("unexpected flag for ignored field")
+	}
+}
